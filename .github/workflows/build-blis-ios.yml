@@ -45,12 +45,19 @@ jobs:
           print(f'Source root: {roots[0]}')
           print(f'Upstream sdist SHA256: {sdists[0]["digests"]["sha256"]}')
           PY
-      - name: Build device and simulator wheels with generic BLIS kernels
+      - name: Build iPhone ARM64 wheel with generic BLIS kernels
         env:
           BLIS_ARCH: generic
+          BLIS_COMPILER: arm64-apple-ios-clang
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch arm64-iphoneos --outdir wheelhouse
+      - name: Build simulator x86_64 wheel with generic BLIS kernels
+        env:
+          BLIS_ARCH: generic
+          BLIS_COMPILER: x86_64-apple-ios-simulator-clang
+        run: |
+          SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch x86_64-iphonesimulator --outdir wheelhouse
       - name: Verify wheel tags and ABI coverage
         run: python tools/verify_wheels.py wheelhouse
