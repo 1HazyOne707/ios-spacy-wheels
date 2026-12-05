@@ -25,6 +25,29 @@ Each workflow run publishes per-package wheel artifacts. These are CI artifacts 
 
 Builds use the upstream source distributions. Each resulting wheel remains subject to its upstream package's license and notices. This repository's build scripts are MIT-licensed.
 
-## Current status
+## Current build status
 
-No iOS wheels have been published from this repository yet. The first workflow run is the initial cross-build experiment; failures will be reported per package rather than hidden by substituting another implementation.
+The following packages have completed cross-builds for both targets. The artifacts are experimental CI outputs; they have not yet passed an iOS simulator import test or a physical-device test.
+
+| Package | Version | Device wheel | Simulator wheel | Build notes |
+|---|---:|---:|---:|---|
+| spaCy | 3.8.13 | Built | Built | 46 Mach-O extension modules per wheel |
+| Thinc | 8.3.13 | Built | Built | 6 Mach-O extension modules per wheel |
+| BLIS | 1.3.3 | Built | Built | Generic kernels; iOS TLS compatibility patch; concurrent calls unverified |
+| cymem | 2.0.13 | Built | Built | 1 Mach-O extension module per wheel |
+| murmurhash | 1.0.15 | Built | Built | 1 Mach-O extension module per wheel |
+| preshed | 3.0.13 | Built | Built | 3 Mach-O extension modules per wheel |
+| srsly | 2.5.3 | Built | Built | 4 Mach-O extension modules per wheel |
+| pydantic-core | 2.46.4 | In progress | In progress | Rust/PyO3 cross-build |
+
+Wheel filenames and embedded Mach-O architectures have been checked for the seven completed packages. Each has a CPython 3.14 iOS ARM64 device wheel and an x86_64 iOS simulator wheel, with an iOS 13.0 deployment tag.
+
+### Important limitations
+
+- Build success and correct wheel tags do not prove that the modules import or execute correctly on iOS.
+- No full spaCy dependency-closure import test has passed on an iOS simulator or physical iPhone yet.
+- BLIS uses generic kernels. Its generated generic header has `BLIS_THREAD_LOCAL` disabled for iOS compatibility. Concurrent BLIS calls have not been validated; treat this build as experimental and do not assume concurrent-call safety.
+- NumPy 2.5.1 did not have the required iOS wheel. The build constraints use NumPy 2.5.2.post1 from the BeeWare package index; this is a version change and must be tested against the consuming application.
+- CI artifacts currently expire after 30 days. A tagged release will be created only after the artifacts and their limitations are documented.
+
+The repository does not modify the Tess engine or replace any upstream package implementation.
