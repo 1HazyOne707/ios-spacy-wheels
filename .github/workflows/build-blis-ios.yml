@@ -48,14 +48,18 @@ jobs:
       - name: Build iPhone ARM64 wheel with generic BLIS kernels
         env:
           BLIS_ARCH: generic
-          BLIS_COMPILER: arm64-apple-ios-clang
+          BLIS_COMPILER: arm64-apple-ios-clang -femulated-tls
+          CFLAGS: -femulated-tls
+          LDFLAGS: -femulated-tls
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch arm64-iphoneos --outdir wheelhouse
       - name: Build simulator x86_64 wheel with generic BLIS kernels
         env:
           BLIS_ARCH: generic
-          BLIS_COMPILER: x86_64-apple-ios-simulator-clang
+          BLIS_COMPILER: x86_64-apple-ios-simulator-clang -femulated-tls
+          CFLAGS: -femulated-tls
+          LDFLAGS: -femulated-tls
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch x86_64-iphonesimulator --outdir wheelhouse
