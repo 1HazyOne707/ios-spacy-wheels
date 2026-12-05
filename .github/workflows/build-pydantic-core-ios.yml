@@ -66,7 +66,7 @@ jobs:
           CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
-          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
+          CIBW_BEFORE_BUILD: python "$GITHUB_WORKSPACE/tools/link_pyo3_ios_python.py"
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
@@ -79,7 +79,7 @@ jobs:
           CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
-          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
+          CIBW_BEFORE_BUILD: python "$GITHUB_WORKSPACE/tools/link_pyo3_ios_python.py"
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
