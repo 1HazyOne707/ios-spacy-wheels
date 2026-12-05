@@ -5,5 +5,5 @@ build = "cp314-ios_*"
 [tool.cibuildwheel.ios]
 # Device and simulator binaries have different ABIs. Test only the simulator ABI.
 test-skip = ["*_iphoneos"]
-test-sources = ["ios_import_smoke.py"]
-test-command = "runpy {project}/ios_import_smoke.py"
+test-sources = ["tests"]
+test-command = "python -m tests.import_smoke"
