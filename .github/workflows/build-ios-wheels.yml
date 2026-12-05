@@ -89,7 +89,7 @@ jobs:
           CIBW_ARCHS: arm64_iphoneos x86_64_iphonesimulator
           CIBW_BUILD: cp314-ios_arm64_iphoneos cp314-ios_x86_64_iphonesimulator
           CIBW_BUILD_VERBOSITY: '1'
-          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple
+          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple PIP_ONLY_BINARY=numpy PIP_CONSTRAINT=${{ github.workspace }}/build-constraints-ios.txt
           CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=${{ matrix.package }} TESS_PACKAGE_IMPORT=${{ matrix.import_name }}
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"

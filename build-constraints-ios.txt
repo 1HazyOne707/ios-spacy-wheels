@@ -1,0 +1,3 @@
+# NumPy 2.5.2.post1 has matching CPython 3.14 iOS device and simulator wheels
+# on the BeeWare index. Do not let isolated builds fall back to the newer sdist.
+numpy==2.5.2.post1
