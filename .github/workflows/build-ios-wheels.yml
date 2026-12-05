@@ -56,17 +56,28 @@ jobs:
           PACKAGE: ${{ matrix.package }}
           VERSION: ${{ matrix.version }}
         run: |
-          python -m pip download --no-deps --no-binary=:all: --dest sdist "${PACKAGE}==${VERSION}"
-          mkdir -p source
+          mkdir -p sdist source
           python - <<'PY'
           from pathlib import Path
+          import json
+          import shutil
           import tarfile
-          archives = list(Path('sdist').glob('*.tar.gz'))
-          if len(archives) != 1:
-              raise SystemExit(f'Expected one source archive, found: {archives}')
-          with tarfile.open(archives[0], 'r:gz') as archive:
+          import urllib.request
+          package = __import__('os').environ['PACKAGE']
+          version = __import__('os').environ['VERSION']
+          metadata_url = f'https://pypi.org/pypi/{package}/{version}/json'
+          with urllib.request.urlopen(metadata_url) as response:
+              metadata = json.load(response)
+          sdists = [item for item in metadata['urls'] if item['packagetype'] == 'sdist' and item['filename'].endswith('.tar.gz')]
+          if len(sdists) != 1:
+              raise SystemExit(f'Expected one .tar.gz sdist for {package}=={version}; found {sdists}')
+          archive_path = Path('sdist') / sdists[0]['filename']
+          with urllib.request.urlopen(sdists[0]['url']) as response, archive_path.open('wb') as output:
+              shutil.copyfileobj(response, output)
+          print(f'Downloaded {archive_path} sha256={sdists[0]["digests"]["sha256"]}')
+          with tarfile.open(archive_path, 'r:gz') as archive:
               archive.extractall('source', filter='data')
-          roots = [p for p in Path('source').iterdir() if p.is_dir()]
+          roots = [path for path in Path('source').iterdir() if path.is_dir()]
           if len(roots) != 1:
               raise SystemExit(f'Expected one extracted source root, found: {roots}')
           Path('source-root.txt').write_text(str(roots[0]))
