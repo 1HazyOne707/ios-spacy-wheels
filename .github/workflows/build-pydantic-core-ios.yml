@@ -63,7 +63,7 @@ jobs:
           CIBW_BUILD: cp314-ios_arm64_iphoneos
           CIBW_XBUILD_TOOLS: rustc cargo rustup
           CIBW_ENVIRONMENT: PYO3_CROSS=1 PYO3_CROSS_PYTHON_VERSION=3.14 PYO3_CROSS_LIB_DIR=/Users/runner/Library/Caches/cibuildwheel/Python-3.14-iOS-support.b8/Python.xcframework/ios-arm64/platform-config/arm64-iphoneos
-          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); p.symlink_to('../../lib/libpython3.14.dylib'); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
+          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
@@ -73,7 +73,7 @@ jobs:
           CIBW_BUILD: cp314-ios_x86_64_iphonesimulator
           CIBW_XBUILD_TOOLS: rustc cargo rustup
           CIBW_ENVIRONMENT: PYO3_CROSS=1 PYO3_CROSS_PYTHON_VERSION=3.14 PYO3_CROSS_LIB_DIR=/Users/runner/Library/Caches/cibuildwheel/Python-3.14-iOS-support.b8/Python.xcframework/ios-arm64_x86_64-simulator/platform-config/x86_64-iphonesimulator
-          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); p.symlink_to('../../lib/libpython3.14.dylib'); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
+          CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
