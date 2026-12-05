@@ -1,0 +1,68 @@
+name: Build pydantic-core iOS wheels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: pydantic-core 2.46.4 via xbuild and Rust
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,x86_64-apple-ios
+      - name: Verify Rust targets
+        run: rustup target list --installed
+      - name: Install xbuild
+        run: python -m pip install --upgrade pip 'xbuild==0.5.0' packaging
+      - name: Download pinned upstream source distribution
+        run: |
+          mkdir -p sdist source
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+          import tarfile
+          import urllib.request
+          package, version = 'pydantic-core', '2.46.4'
+          with urllib.request.urlopen(f'https://pypi.org/pypi/{package}/{version}/json') as response:
+              metadata = json.load(response)
+          sdists = [item for item in metadata['urls'] if item['packagetype'] == 'sdist' and item['filename'].endswith('.tar.gz')]
+          if len(sdists) != 1:
+              raise SystemExit(f'Expected one .tar.gz sdist; found {sdists}')
+          archive_path = Path('sdist') / sdists[0]['filename']
+          with urllib.request.urlopen(sdists[0]['url']) as response, archive_path.open('wb') as output:
+              shutil.copyfileobj(response, output)
+          with tarfile.open(archive_path, 'r:gz') as archive:
+              archive.extractall('source', filter='data')
+          roots = [path for path in Path('source').iterdir() if path.is_dir()]
+          if len(roots) != 1:
+              raise SystemExit(f'Expected one source root; found {roots}')
+          Path('source-root.txt').write_text(str(roots[0]))
+          print(f'Source root: {roots[0]}')
+          print(f'Upstream sdist SHA256: {sdists[0]["digests"]["sha256"]}')
+          PY
+      - name: Build device and simulator wheels
+        env:
+          PYO3_CROSS: '1'
+          PYO3_CROSS_PYTHON_VERSION: '3.14'
+        run: |
+          SOURCE_ROOT="$(cat source-root.txt)"
+          xbuild "$SOURCE_ROOT" --platform ios --arch arm64-iphoneos --outdir wheelhouse
+          xbuild "$SOURCE_ROOT" --platform ios --arch x86_64-iphonesimulator --outdir wheelhouse
+      - name: Verify wheel tags and ABI coverage
+        run: python tools/verify_wheels.py wheelhouse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-pydantic-core-2.46.4-cp314-xbuild
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 30
