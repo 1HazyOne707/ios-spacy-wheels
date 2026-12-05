@@ -57,7 +57,7 @@ jobs:
           CIBW_ARCHS: arm64_iphoneos x86_64_iphonesimulator
           CIBW_BUILD: cp314-ios_arm64_iphoneos cp314-ios_x86_64_iphonesimulator
           CIBW_BUILD_VERBOSITY: '1'
-          CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=markupsafe TESS_PACKAGE_IMPORT=markupsafe
+          CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=markupsafe TESS_PACKAGE_IMPORT=markupsafe
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
         run: |

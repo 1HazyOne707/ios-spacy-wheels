@@ -87,7 +87,7 @@ jobs:
           CIBW_BUILD: cp314-ios_arm64_iphoneos cp314-ios_x86_64_iphonesimulator
           CIBW_BUILD_VERBOSITY: '1'
           CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple PIP_ONLY_BINARY=numpy PIP_CONSTRAINT=${{ github.workspace }}/build-constraints-ios.txt PIP_FIND_LINKS=${{ github.workspace }}/dependency-wheelhouse
-          CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=${{ matrix.package }} TESS_PACKAGE_IMPORT=${{ matrix.import_name }}
+          CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=${{ matrix.package }} TESS_PACKAGE_IMPORT=${{ matrix.import_name }}
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
         run: |

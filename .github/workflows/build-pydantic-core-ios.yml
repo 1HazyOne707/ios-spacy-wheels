@@ -29,7 +29,7 @@ jobs:
           rustc --version
           rustup target list --installed
       - name: Install cibuildwheel
-        run: python -m pip install --upgrade pip 'cibuildwheel==4.3.0' packaging
+        run: python -m pip install --upgrade pip 'cibuildwheel==3.2.1' packaging
       - name: Download pinned upstream source distribution
         run: |
           mkdir -p sdist source
@@ -63,7 +63,7 @@ jobs:
           CIBW_BUILD: cp314-ios_arm64_iphoneos
           CIBW_XBUILD_TOOLS: rustc cargo rustup
           CIBW_ENVIRONMENT: PYO3_CROSS=1 PYO3_CROSS_PYTHON_VERSION=3.14 PYO3_CROSS_LIB_DIR=/Users/runner/Library/Caches/cibuildwheel/Python-3.14-iOS-support.b8/Python.xcframework/ios-arm64/platform-config/arm64-iphoneos
-          CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
+          CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
           CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
@@ -76,7 +76,7 @@ jobs:
           CIBW_BUILD: cp314-ios_x86_64_iphonesimulator
           CIBW_XBUILD_TOOLS: rustc cargo rustup
           CIBW_ENVIRONMENT: PYO3_CROSS=1 PYO3_CROSS_PYTHON_VERSION=3.14 PYO3_CROSS_LIB_DIR=/Users/runner/Library/Caches/cibuildwheel/Python-3.14-iOS-support.b8/Python.xcframework/ios-arm64_x86_64-simulator/platform-config/x86_64-iphonesimulator
-          CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
+          CIBW_TEST_ENVIRONMENT_IOS: TESS_PACKAGE_DIST=pydantic-core TESS_PACKAGE_IMPORT=pydantic_core
           CIBW_TEST_SOURCES_IOS: tests
           CIBW_TEST_COMMAND_IOS: python -m tests.import_smoke
           CIBW_BEFORE_BUILD: python -c "from pathlib import Path; import os; d=Path(os.environ['PYO3_CROSS_LIB_DIR']); p=d/'libpython3.14.dylib'; p.unlink(missing_ok=True); target=d.parents[1]/'Python.framework'/'Python'; assert target.exists(), target; p.symlink_to(target); assert p.resolve().exists(), p.resolve(); print(p.resolve())"
