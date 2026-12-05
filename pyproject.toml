@@ -1,0 +1,9 @@
+[tool.cibuildwheel]
+# Only the interpreter used by the current Tess environment.
+build = "cp314-ios_*"
+
+[tool.cibuildwheel.ios]
+# Device and simulator binaries have different ABIs. Test only the simulator ABI.
+test-skip = ["*_iphoneos"]
+test-sources = ["tests"]
+test-command = "runpy {project}/tests/import_smoke.py"
