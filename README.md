@@ -13,9 +13,9 @@ This repository targets the native package stack used by spaCy 3.8.13 / Thinc 8.
 
 ## Build process
 
-GitHub Actions uses a macOS 14 runner with Xcode and `cibuildwheel` to cross-build from upstream PyPI source distributions. x86_64 simulator wheels are import-tested in the iOS simulator; ARM64 device wheels are built separately because the simulator ABI is not compatible with the device ABI.
+GitHub Actions uses a macOS 14 runner with Xcode and `cibuildwheel` to cross-build from upstream PyPI source distributions. The initial build pipeline verifies device and simulator wheel tags. Runtime import testing is kept as a separate gate because the current macOS runner does not complete the iOS simulator test harness.
 
-The workflow currently builds pinned versions of spaCy, Thinc, BLIS, cymem, murmurhash, preshed, and srsly. A package is considered successful only when both requested wheel artifacts are present and the simulator import smoke test passes. A successful wheel build is not, by itself, proof that a complete spaCy installation works; dependency-closure and Tess integration tests remain separate gates.
+The workflow currently builds pinned versions of spaCy, Thinc, BLIS, cymem, murmurhash, preshed, and srsly. A package build is considered successful only when both requested wheel artifacts are present and their iOS ABI tags are verified. Compilation is not runtime verification: simulator import tests, dependency-closure tests, and Tess integration tests remain separate gates.
 
 ## Artifacts
 
