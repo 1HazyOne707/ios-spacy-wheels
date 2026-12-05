@@ -12,7 +12,7 @@ for wheel in wheels:
     name, version, build, tags = parse_wheel_filename(wheel.name)
     platforms = {tag.platform for tag in tags}
     device = any(p.endswith("arm64_iphoneos") for p in platforms)
-    simulator = any(p.endswith("arm64_iphonesimulator") for p in platforms)
+    simulator = any("iphonesimulator" in p for p in platforms)
     if not (device or simulator):
         raise SystemExit(f"FAIL: non-iOS wheel tag: {wheel.name} ({sorted(platforms)})")
     seen.add("device" if device else "simulator")

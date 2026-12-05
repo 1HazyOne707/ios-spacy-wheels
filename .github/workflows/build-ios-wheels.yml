@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.package }} ${{ matrix.version }}
-    runs-on: macos-14
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
@@ -75,14 +75,14 @@ jobs:
       - name: Build device and simulator wheels
         env:
           CIBW_PLATFORM: ios
-          CIBW_ARCHS: arm64_iphoneos arm64_iphonesimulator
-          CIBW_BUILD: cp314-ios_arm64_iphoneos cp314-ios_arm64_iphonesimulator
+          CIBW_ARCHS: arm64_iphoneos x86_64_iphonesimulator
+          CIBW_BUILD: cp314-ios_arm64_iphoneos cp314-ios_x86_64_iphonesimulator
           CIBW_BUILD_VERBOSITY: '1'
           CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple
           CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=${{ matrix.package }} TESS_PACKAGE_IMPORT=${{ matrix.import_name }}
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
-          python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
+          python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --archs arm64_iphoneos x86_64_iphonesimulator --output-dir wheelhouse "$SOURCE_ROOT"
       - name: Verify wheel tags and ABI coverage
         run: python tools/verify_wheels.py wheelhouse
       - uses: actions/upload-artifact@v4
