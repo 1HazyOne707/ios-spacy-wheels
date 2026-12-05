@@ -82,7 +82,7 @@ jobs:
           CIBW_TEST_ENVIRONMENT: TESS_PACKAGE_DIST=${{ matrix.package }} TESS_PACKAGE_IMPORT=${{ matrix.import_name }}
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
-          python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --archs arm64_iphoneos x86_64_iphonesimulator --output-dir wheelhouse "$SOURCE_ROOT"
+          python -m cibuildwheel --platform ios --config-file "$GITHUB_WORKSPACE/pyproject.toml" --output-dir wheelhouse "$SOURCE_ROOT"
       - name: Verify wheel tags and ABI coverage
         run: python tools/verify_wheels.py wheelhouse
       - uses: actions/upload-artifact@v4
