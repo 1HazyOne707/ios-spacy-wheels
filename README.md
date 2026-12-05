@@ -48,6 +48,7 @@ Wheel filenames and embedded Mach-O architectures have been checked for the seve
 - No full spaCy dependency-closure import test has passed on an iOS simulator or physical iPhone yet.
 - BLIS uses generic kernels. Its generated generic header has `BLIS_THREAD_LOCAL` disabled for iOS compatibility. Concurrent BLIS calls have not been validated; treat this build as experimental and do not assume concurrent-call safety.
 - NumPy 2.5.1 did not have the required iOS wheel. The build constraints use NumPy 2.5.2.post1 from the BeeWare package index; this is a version change and must be tested against the consuming application.
-- CI artifacts currently expire after 30 days. A tagged release will be created only after the artifacts and their limitations are documented.
+- The seven completed package pairs are published as the experimental prerelease [`v0.1.0-experimental`](https://github.com/1HazyOne707/ios-spacy-wheels/releases/tag/v0.1.0-experimental). It includes 14 wheel files and `SHA256SUMS.txt`.
+- pydantic-core 2.46.4 is being built separately and is not included in that release yet.
 
 The repository does not modify the Tess engine or replace any upstream package implementation.
