@@ -45,29 +45,49 @@ jobs:
           print(f'Source root: {roots[0]}')
           print(f'Upstream sdist SHA256: {sdists[0]["digests"]["sha256"]}')
           PY
+      - name: Disable native TLS in the single-threaded generic BLIS configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source_root = Path(Path('source-root.txt').read_text())
+          header = source_root / 'blis/_src/include/linux-generic/blis.h'
+          text = header.read_text()
+          old = '#define BLIS_THREAD_LOCAL __thread'
+          count = text.count(old)
+          if count != 1:
+              raise SystemExit(f'Expected one BLIS_THREAD_LOCAL definition; found {count}')
+          header.write_text(text.replace(old, '#define BLIS_THREAD_LOCAL'))
+          print(f'Patched generated generic header for iOS: {header}')
+          print('The upstream generic make configuration already disables BLIS threading.')
+          PY
       - name: Build iPhone ARM64 wheel with generic BLIS kernels
         env:
           BLIS_ARCH: generic
-          BLIS_COMPILER: arm64-apple-ios-clang -femulated-tls
-          CFLAGS: -femulated-tls
-          LDFLAGS: -femulated-tls
+          BLIS_COMPILER: arm64-apple-ios-clang
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch arm64-iphoneos --outdir wheelhouse
       - name: Build simulator x86_64 wheel with generic BLIS kernels
         env:
           BLIS_ARCH: generic
-          BLIS_COMPILER: x86_64-apple-ios-simulator-clang -femulated-tls
-          CFLAGS: -femulated-tls
-          LDFLAGS: -femulated-tls
+          BLIS_COMPILER: x86_64-apple-ios-simulator-clang
         run: |
           SOURCE_ROOT="$(cat source-root.txt)"
           xbuild "$SOURCE_ROOT" --platform ios --arch x86_64-iphonesimulator --outdir wheelhouse
       - name: Verify wheel tags and ABI coverage
-        run: python tools/verify_wheels.py wheelhouse
+        run: |
+          python tools/verify_wheels.py wheelhouse
+          cat > wheelhouse/BUILD-METADATA.txt <<'META'
+          BLIS 1.3.3; CPython 3.14; iOS device and simulator.
+          Generic kernels; BLIS internal threading disabled by the upstream generic build configuration.
+          BLIS_THREAD_LOCAL is disabled in the generated linux-generic header for iOS compatibility.
+          Concurrent BLIS calls have not been validated; treat these wheels as experimental single-threaded builds.
+          META
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-blis-1.3.3-cp314-xbuild-generic
-          path: wheelhouse/*.whl
+          name: ios-blis-1.3.3-cp314-xbuild-generic-single-threaded
+          path: |
+            wheelhouse/*.whl
+            wheelhouse/BUILD-METADATA.txt
           if-no-files-found: error
           retention-days: 30
