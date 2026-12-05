@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     name: pydantic-core 2.46.4 via cibuildwheel and Rust
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
           rustc --version
           rustup target list --installed
       - name: Install cibuildwheel
-        run: python -m pip install --upgrade pip 'cibuildwheel==3.2.1' packaging
+        run: python -m pip install --upgrade pip 'cibuildwheel==4.3.0' packaging
       - name: Download pinned upstream source distribution
         run: |
           mkdir -p sdist source

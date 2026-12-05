@@ -15,7 +15,7 @@ permissions:
 jobs:
   build:
     name: MarkupSafe 3.0.3
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Install cibuildwheel
-        run: python -m pip install --upgrade pip 'cibuildwheel==3.2.1' packaging
+        run: python -m pip install --upgrade pip 'cibuildwheel==4.3.0' packaging
       - name: Download pinned upstream source distribution
         run: |
           mkdir -p sdist source

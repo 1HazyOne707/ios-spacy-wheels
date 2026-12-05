@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.package }} ${{ matrix.version }}
-    runs-on: macos-14
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Install build frontend
-        run: python -m pip install --upgrade pip 'cibuildwheel==3.2.1' packaging
+        run: python -m pip install --upgrade pip 'cibuildwheel==4.3.0' packaging
       - name: Download pinned upstream source distribution
         env:
           PACKAGE: ${{ matrix.package }}
