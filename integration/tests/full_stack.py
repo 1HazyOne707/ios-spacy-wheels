@@ -1,5 +1,10 @@
 from importlib.metadata import version
 
+from tess_ios_stack_smoke import _simulator_marker
+
+assert _simulator_marker.__doc__
+print("TESTBED native marker imported")
+
 import blis
 import cymem
 import murmurhash
