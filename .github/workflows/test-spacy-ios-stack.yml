@@ -59,7 +59,7 @@ jobs:
           CIBW_BUILD_VERBOSITY: '1'
           CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple PIP_FIND_LINKS=${{ github.workspace }}/dependency-wheelhouse PIP_ONLY_BINARY=numpy PIP_CONSTRAINT=${{ github.workspace }}/build-constraints-ios.txt
           CIBW_TEST_SOURCES_IOS: tests
-          CIBW_TEST_COMMAND_IOS: python -m tests.full_stack
+          CIBW_TEST_COMMAND_IOS: python -c 'from tess_ios_stack_smoke import _simulator_marker; assert _simulator_marker.__doc__' && python -m tests.full_stack
         run: |
           python -m cibuildwheel --platform ios \
             --config-file "$GITHUB_WORKSPACE/integration/pyproject.toml" \
