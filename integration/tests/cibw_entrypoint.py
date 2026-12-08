@@ -1,5 +1,3 @@
-"""cibuildwheel entrypoint that verifies the native carrier before the stack test."""
+"""Compatibility entrypoint; cibuildwheel invokes the installed package module."""
 
-from tess_ios_stack_smoke import _simulator_marker  # noqa: F401
-
-from tests import full_stack  # noqa: F401
+from tess_ios_stack_smoke.cibw_entrypoint import *  # noqa: F401,F403
