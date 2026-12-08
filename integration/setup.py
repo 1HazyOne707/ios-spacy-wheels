@@ -21,6 +21,7 @@ setup(
         "srsly==2.5.3",
         "pydantic-core==2.46.4",
         "MarkupSafe==3.0.3",
+        "regex==2025.11.3",
         "numpy==2.5.2.post1",
         "en-core-web-sm==3.8.0",
     ],
