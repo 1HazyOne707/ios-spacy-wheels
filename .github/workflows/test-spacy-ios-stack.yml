@@ -2,16 +2,34 @@ name: Test complete spaCy iOS stack
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Experimental release tag containing the dependency wheels
+        required: true
+        default: v0.1.0-experimental
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-spacy-ios-stack.yml'
+      - 'integration/**'
+      - 'scripts/verify_release_wheelhouse.py'
+  pull_request:
+    paths:
+      - '.github/workflows/test-spacy-ios-stack.yml'
+      - 'integration/**'
+      - 'scripts/verify_release_wheelhouse.py'
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   simulator:
     name: CPython 3.14 iOS simulator full-stack test
     runs-on: macos-15-intel
     timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ github.event.inputs.release_tag || 'v0.1.0-experimental' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,38 +37,28 @@ jobs:
           python-version: '3.14'
       - name: Install cibuildwheel
         run: python -m pip install --upgrade pip 'cibuildwheel==4.3.0' packaging
-      - name: Assemble exact iOS dependency wheelhouse
+      - name: Download dependency wheels from the selected release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dependency-wheelhouse
-          gh release download v0.1.0-experimental --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dependency-wheelhouse
-          gh run download 47559035635 --repo "$GITHUB_REPOSITORY" --name ios-pydantic-core-2.46.4-cp314-cibuildwheel --dir dependency-wheelhouse
-          gh run download 47561954286 --repo "$GITHUB_REPOSITORY" --name ios-markupsafe-3.0.3-cp314 --dir dependency-wheelhouse
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dependency-wheelhouse
+      - name: Verify release versions and device/simulator ABI pairs
+        run: python scripts/verify_release_wheelhouse.py dependency-wheelhouse
+      - name: Download the pinned spaCy model wheel
+        run: |
           curl --fail --location --retry 3 \
             https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl \
             --output dependency-wheelhouse/en_core_web_sm-3.8.0-py3-none-any.whl
-          python - <<'PY'
-          from pathlib import Path
-          wheels = sorted(p.name for p in Path('dependency-wheelhouse').glob('*.whl'))
-          required = ('spacy-3.8.13', 'thinc-8.3.13', 'blis-1.3.3', 'cymem-2.0.13',
-                      'murmurhash-1.0.15', 'preshed-3.0.13', 'srsly-2.5.3',
-                      'pydantic_core-2.46.4', 'MarkupSafe-3.0.3', 'en_core_web_sm-3.8.0')
-          for prefix in required:
-              assert any(name.startswith(prefix) for name in wheels), (prefix, wheels)
-          print(f'Wheelhouse contains {len(wheels)} wheels')
-          for name in wheels:
-              print(name)
-          PY
-      - name: Install dependency graph and run spaCy model behavior test in iOS simulator
+          test -s dependency-wheelhouse/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: Build integration harness and run spaCy model behavior test in iOS simulator
         env:
           CIBW_PLATFORM: ios
           CIBW_ARCHS: x86_64_iphonesimulator
           CIBW_BUILD: cp314-ios_x86_64_iphonesimulator
           CIBW_BUILD_VERBOSITY: '1'
-          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple PIP_FIND_LINKS=${{ github.workspace }}/dependency-wheelhouse
-          CIBW_TEST_SOURCES_IOS: tests
-          CIBW_TEST_COMMAND_IOS: python -m tests.full_stack
+          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/beeware/simple PIP_FIND_LINKS=${{ github.workspace }}/dependency-wheelhouse PIP_ONLY_BINARY=numpy PIP_CONSTRAINT=${{ github.workspace }}/build-constraints-ios.txt
+          CIBW_TEST_COMMAND_IOS: python -m tess_ios_stack_smoke.cibw_entrypoint
         run: |
           python -m cibuildwheel --platform ios \
             --config-file "$GITHUB_WORKSPACE/integration/pyproject.toml" \
