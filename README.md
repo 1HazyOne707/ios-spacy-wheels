@@ -21,7 +21,9 @@ The package workflows build pinned versions of spaCy, Thinc, BLIS, cymem, murmur
 
 The experimental prerelease [`v0.1.0-experimental`](https://github.com/1HazyOne707/ios-spacy-wheels/releases/tag/v0.1.0-experimental) currently contains 20 wheel assets: device and simulator variants for ten pinned packages. The release tag is the explicit input to the full-stack simulator workflow (default: `v0.1.0-experimental`). That workflow downloads the selected release's wheel assets, verifies package versions and both iOS ABI variants, then runs the integration test in an iOS simulator. It does not depend on historical GitHub Actions run IDs.
 
-The integration harness includes a minimal native marker extension so `cibuildwheel` produces a real iOS-tagged test wheel and can launch its simulator testbed. The marker is test infrastructure only; it does not replace or alter any dependency.
+The integration harness includes a minimal native marker extension so `cibuildwheel` produces a real iOS-tagged test wheel and can launch its simulator testbed. The simulator CI entrypoint imports the marker and then runs `tests.full_stack`; the physical-device procedure runs `tests.full_stack` directly and does not require the marker. It does not replace or alter any dependency.
+
+The physical-device procedure is documented in [docs/physical-device-validation.md](docs/physical-device-validation.md). The procedure is not a device-support claim: physical-device execution remains pending until a real iPhone run is recorded.
 
 The full-stack test also uses two separately sourced dependencies:
 
